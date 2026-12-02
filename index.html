@@ -364,8 +364,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .opts{gap:calc(var(--k) * 10px)}
   .opt{justify-content:center;text-align:center;min-height:calc(var(--k) * 60px);padding:calc(var(--k) * 13px) 18px;font-size:calc(var(--k) * 17.5px)}
   .opt .key{display:none}
-  .multi .opt{flex-direction:column;justify-content:center;gap:calc(var(--k) * 7px);min-height:calc(var(--k) * 58px);padding:calc(var(--k) * 11px) 10px;font-size:calc(var(--k) * 15.5px)}
-  .multi .opt:last-child:nth-child(odd){grid-column:1 / -1}
+  /* múltipla escolha: uma opção abaixo da outra, sem colunas */
+  .multi .opts{grid-template-columns:minmax(0,1fr)}
+  .multi .opt{gap:12px;min-height:calc(var(--k) * 52px);padding:calc(var(--k) * 10px) 16px;font-size:calc(var(--k) * 16.5px)}
+  .fit3 .multi .opts{gap:5px}
+  .fit3 .multi .opt{min-height:40px;padding:6px 14px;font-size:14.5px}
   .q-foot{flex-direction:column;gap:calc(var(--k) * 8px)}
   .q .wrap:not(.fill) .q-foot{margin-top:0}
   .q-foot .btn{margin-left:0;width:100%}
