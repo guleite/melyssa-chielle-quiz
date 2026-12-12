@@ -557,6 +557,9 @@ const WHATSAPP = '5551989198919';
 /* Endereço /exec do App da Web que grava os leads no Google Sheets
    (código em integracao-sheets/apps-script-quiz.gs). Vazio = só WhatsApp. */
 const LEADS_URL = 'https://script.google.com/macros/s/AKfycbzkwTZDIXs5emkNrqd3p19ABxgVmu3sIzAQp-4ybfYOj2V5xqCKSJJL3-AFhXZg96ZL/exec';
+/* CRM da Concept (empresa Melyssa Chielle, fonte "Quiz"): recebe o lead junto com a planilha,
+   uma vez, quando a pessoa deixa o contato no fim do quiz. */
+const CRM_URL = 'https://bfyjyxgaotdeqaeigwss.supabase.co/functions/v1/lead-intake?key=li_ec3ea44783d5f826a39c1ef377f23aa209af8a06';
 const INSTAGRAM = 'https://www.instagram.com/melyssachiellearquitetura/';
 /* Vídeos verticais (9:16) que começam sozinhos, sem som. Basta colocar os MP4 na pasta video/ com estes nomes.
    Enquanto o arquivo não existir, aparece a capa (poster) com um botão que abre o vídeo no Instagram. */
@@ -1140,8 +1143,32 @@ function sendLead(etapa) {
     servico: L('servico'), inaceitavel: L('inaceitavel'), metragem: L('metragem'), inicio: L('inicio'), investimento: L('investimento'),
     pagina: (location.origin + location.pathname).slice(0, 200), dispositivo: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Celular/tablet' : 'Computador'
   }, UTM);
+  if (etapa === 1) {
+    const crm = {
+      nome: lead.nome, whatsapp: lead.whatsapp, cidade: lead.cidade, consentimento: 'Sim, autorizou o contato sobre o projeto',
+      'Prioridade': sc.faixa, 'Pontuação': String(sc.pts),
+      'Objetivo': data.objetivo, 'Momento': data.momento, 'Experiência anterior': data.experiencia, 'Problemas': data.problemas,
+      'Receio': data.receio, 'Como quer se sentir': data.sentir, 'Perfil': data.perfil, 'Atmosfera': data.atmosfera,
+      'Ambientes prioritários': data.ambientes, 'Serviço': data.servico, 'Inaceitável': data.inaceitavel,
+      'Metragem': data.metragem, 'Início': data.inicio, 'Investimento': data.investimento,
+      'Dispositivo': data.dispositivo, pagina: data.pagina
+    };
+    Object.keys(UTM).forEach(k => {
+      if (k === 'clique_anuncio') crm['Clique de anúncio'] = UTM[k] === 'fbclid' ? 'Meta' : 'Google Ads';
+      else crm[k] = UTM[k];
+    });
+    postCRM(crm);
+  }
   if (!LEADS_URL) return;
   try { fetch(LEADS_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) }).catch(() => {}); } catch (e) {}
+}
+function postCRM(data) {
+  const body = JSON.stringify(data);
+  const beacon = () => { try { navigator.sendBeacon(CRM_URL, new Blob([body], { type: 'text/plain;charset=utf-8' })); } catch (e) {} };
+  try {
+    if (window.fetch) fetch(CRM_URL, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }).catch(beacon);
+    else beacon();
+  } catch (e) {}
 }
 function waLink() {
   const nome = lead && lead.nome ? lead.nome : '';
